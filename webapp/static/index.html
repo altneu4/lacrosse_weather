@@ -328,6 +328,15 @@
     </div>
   </div>
 
+  <div class="toolbar-group">
+    <h2>Wind Speed Units</h2>
+    <div class="range-buttons" id="wind-unit-buttons">
+      <button data-unit="kmh" class="active">km/h</button>
+      <button data-unit="mph">mph</button>
+      <button data-unit="kn">kn</button>
+    </div>
+  </div>
+
   <!-- Hidden on wide screens (see #sidebar-toggle in <style>); opens the
        sensor picker as a drawer on tablets/phones instead of it eating
        vertical space above the chart. -->
@@ -363,6 +372,7 @@ let currentRange = "24h";
 let customStart = null;
 let customEnd = null;
 let tempUnit = "C"; // "C" or "F" -- only affects fields stored in degrees_celsius
+let windUnit = "kmh"; // "kmh" | "mph" | "kn" -- only affects fields stored in kilometers_per_hour
 let compareMode = "none"; // "none" | "previous" | "month" | "year"
 let chart = null;
 let allSeriesMeta = {}; // key "deviceId|field" -> { deviceName, locationName, field, unit }
@@ -373,24 +383,38 @@ const UNIT_LABELS = {
   relative_humidity: "%RH",
   millibars: "mb",
   kilometers_per_hour: "km/h",
+  miles_per_hour: "mph",
+  knots: "kn",
   inches: "in",
   degrees: "°",
 };
+
+// km/h -> other units, applied in convertValue below.
+const KMH_CONVERSIONS = {
+  mph: (v) => v * 0.621371,
+  kn: (v) => v * 0.539957,
+};
+const KMH_DISPLAY_UNITS = { mph: "miles_per_hour", kn: "knots" };
 
 function friendlyUnit(unit) {
   return UNIT_LABELS[unit] || unit || "";
 }
 
-// Only Celsius readings are converted; everything else (including fields
-// the API already reports in Fahrenheit, like HeatIndex) passes through
-// unchanged regardless of the toggle.
+// Only Celsius/km-h readings are converted; everything else (including
+// fields the API already reports in a different unit, like HeatIndex in
+// Fahrenheit) passes through unchanged regardless of the toggles.
 function displayUnitFor(rawUnit) {
-  return rawUnit === "degrees_celsius" && tempUnit === "F" ? "degrees_fahrenheit" : rawUnit;
+  if (rawUnit === "degrees_celsius" && tempUnit === "F") return "degrees_fahrenheit";
+  if (rawUnit === "kilometers_per_hour" && KMH_DISPLAY_UNITS[windUnit]) return KMH_DISPLAY_UNITS[windUnit];
+  return rawUnit;
 }
 
 function convertValue(value, rawUnit) {
   if (rawUnit === "degrees_celsius" && tempUnit === "F") {
     return value * 9 / 5 + 32;
+  }
+  if (rawUnit === "kilometers_per_hour" && KMH_CONVERSIONS[windUnit]) {
+    return KMH_CONVERSIONS[windUnit](value);
   }
   return value;
 }
@@ -750,6 +774,14 @@ document.getElementById("temp-unit-buttons").addEventListener("click", (e) => {
   if (!btn) return;
   tempUnit = btn.dataset.unit;
   document.querySelectorAll("#temp-unit-buttons button").forEach(b => b.classList.toggle("active", b === btn));
+  scheduleRefresh();
+});
+
+document.getElementById("wind-unit-buttons").addEventListener("click", (e) => {
+  const btn = e.target.closest("button[data-unit]");
+  if (!btn) return;
+  windUnit = btn.dataset.unit;
+  document.querySelectorAll("#wind-unit-buttons button").forEach(b => b.classList.toggle("active", b === btn));
   scheduleRefresh();
 });
 

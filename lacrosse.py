@@ -38,7 +38,7 @@ def lacrosse_login(email, password):
 
     url = "https://www.googleapis.com/" \
           "identitytoolkit/v3/relyingparty/verifyPassword?" \
-          "key=AIzaSyD-Uo0hkRIeDYJhyyIg-TvAv8HhExARIO4"
+          "key=AIzaSyD-Uo0hkRIeDYJhyyIg-TvAv8HhExARIO4"  # gitleaks:allow (La Crosse app's public Firebase web key, from upstream)
     payload = {
         "email": email,
         "returnSecureToken": True,
@@ -65,7 +65,7 @@ def lacrosse_get_locations(token):
     headers = {"Authorization": "Bearer " + token}
     r = requests.get(url, headers=headers)
     if r.status_code < 200 or r.status_code >= 300:
-        raise ConnectionError("failed to get locations ()".
+        raise ConnectionError("failed to get locations ({})".
                               format(r.status_code))
     body = r.json()
     return body.get('items')

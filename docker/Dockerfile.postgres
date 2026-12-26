@@ -10,4 +10,7 @@
 # whether the files got there via COPY (here) or a bind mount (before).
 FROM postgres:16-alpine
 
+# OS packages to their latest fixed versions (the base image lags; Trivy flags busybox).
+RUN apk upgrade --no-cache
+
 COPY db/init/ /docker-entrypoint-initdb.d/

@@ -7,7 +7,7 @@ name: Publish container images
 # `up --build` are unaffected -- this only runs in GitHub's CI.
 #
 # Tags produced:
-#   latest        -- on every push to master (rolling)
+#   latest        -- on every push to main (rolling)
 #   sha-<short>   -- on every build, for pinning to an exact commit
 #   <version>     -- on a pushed tag like v1.2.3 (also updates `latest`)
 #
@@ -18,7 +18,7 @@ name: Publish container images
 # `docker pull` of these images (e.g. from Kubernetes) will get a 401/403.
 on:
   push:
-    branches: [master]
+    branches: [main]
     tags: ["v*.*.*"]
 
 permissions:

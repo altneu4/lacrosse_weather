@@ -1,11 +1,11 @@
 # CI for lacrosse_weather: shared checks from altneu4/ci-workflows. publish-images.yml
-# still builds and pushes on master. Require the ci-ok check on master.
+# still builds and pushes on main. Require the ci-ok check on main.
 name: ci
 
 on:
   pull_request:
   push:
-    branches: [master]
+    branches: [main]
   schedule:
     - cron: "41 10 * * 1"  # Mondays: every job, lint over every file (reports only)
   workflow_dispatch:

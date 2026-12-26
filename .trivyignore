@@ -1,0 +1,37 @@
+# Trivy exceptions for the lacrosse_weather images. Keep each with a reason and an expiry,
+# so it is looked at again.
+#
+# gosu (/usr/local/bin/gosu in the official postgres image) is built with Go 1.24.6; these are
+# Go standard-library CVEs in that binary. gosu only drops privileges at container start and
+# makes no network calls, and there is no fixed gosu in the postgres image yet. Recheck when
+# the postgres base image updates gosu.
+CVE-2025-68121 exp:2027-03-31
+CVE-2025-61726 exp:2027-03-31
+CVE-2025-61729 exp:2027-03-31
+CVE-2026-111943 exp:2027-03-31
+CVE-2026-25679 exp:2027-03-31
+CVE-2026-27145 exp:2027-03-31
+CVE-2026-32280 exp:2027-03-31
+CVE-2026-32281 exp:2027-03-31
+CVE-2026-32283 exp:2027-03-31
+CVE-2026-33811 exp:2027-03-31
+CVE-2026-33814 exp:2027-03-31
+CVE-2026-33818 exp:2027-03-31
+CVE-2026-39820 exp:2027-03-31
+CVE-2026-39821 exp:2027-03-31
+CVE-2026-39822 exp:2027-03-31
+CVE-2026-39836 exp:2027-03-31
+CVE-2026-42499 exp:2027-03-31
+CVE-2026-42504 exp:2027-03-31
+CVE-2026-56853 exp:2027-03-31
+CVE-2026-56858 exp:2027-03-31
+CVE-2026-56859 exp:2027-03-31
+CVE-2026-56860 exp:2027-03-31
+CVE-2026-56862 exp:2027-03-31
+CVE-2026-78667 exp:2027-03-31
+CVE-2026-78669 exp:2027-03-31
+CVE-2026-97031 exp:2027-03-31
+CVE-2026-97044 exp:2027-03-31
+CVE-2026-97048 exp:2027-03-31
+CVE-2026-97049 exp:2027-03-31
+CVE-2026-97053 exp:2027-03-31

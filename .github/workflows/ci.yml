@@ -1,0 +1,50 @@
+# CI for lacrosse_weather: shared checks from altneu4/ci-workflows. publish-images.yml
+# still builds and pushes on main. Require the ci-ok check on main.
+name: ci
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "41 10 * * 1"  # Mondays: every job, lint over every file (reports only)
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  basics:
+    uses: altneu4/ci-workflows/.github/workflows/basics.yml@v1
+
+  python:
+    strategy:
+      fail-fast: false
+      matrix:
+        project: [".", webapp]
+    uses: altneu4/ci-workflows/.github/workflows/python.yml@v1
+    with:
+      working-directory: ${{ matrix.project }}
+      python-version: "3.12"
+
+  docker:
+    uses: altneu4/ci-workflows/.github/workflows/docker.yml@v1
+    with:
+      context: "."
+
+  ci-ok:
+    name: ci-ok
+    if: always()
+    needs: [basics, python, docker]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Every job passed or was skipped
+        env:
+          RESULTS: ${{ toJSON(needs.*.result) }}
+        run: |
+          echo "$RESULTS"
+          if grep -qE '"(failure|cancelled)"' <<<"$RESULTS"; then exit 1; fi
